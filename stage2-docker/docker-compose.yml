@@ -1,0 +1,31 @@
+# Optional: Stage 2 with Docker Compose (same result as the docker run commands in RUN.md)
+# Usage: echo "DB_PASSWORD=..." > .env && docker compose up -d --build
+services:
+  pharmacy-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pharmacy
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: pharmacy
+    volumes:
+      - pharmacy-data:/var/lib/postgresql/data
+    networks: [pharmacy-net]
+    restart: unless-stopped
+
+  pharmacy-app:
+    build: ../app
+    image: pharmacy-app:1.0
+    environment:
+      DB_HOST: pharmacy-db
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "8080:3000"
+    networks: [pharmacy-net]
+    depends_on: [pharmacy-db]
+    restart: unless-stopped
+
+networks:
+  pharmacy-net: {}
+
+volumes:
+  pharmacy-data: {}
